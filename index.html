@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GTA VI Security</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0a0a1a;
+            color: #fff;
+            font-family: 'Share Tech Mono', 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            position: relative;
+        }
+
+        body { cursor: none; }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 10px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .screen.active { display: flex; }
+
+        #screen-off { background-color: #000; z-index: 10000; }
+        #screen-off h1 { color: #333; font-size: 1.5rem; letter-spacing: 2px; }
+
+        /* --- GTA VI Loading --- */
+        #screen-start { background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #0f0a1a 100%); }
+        .gta-loader { width: 90%; max-width: 600px; text-align: center; font-family: 'Courier New', Courier, monospace; }
+        .gta-title { font-size: 2.2rem; font-weight: bold; color: #ffaa00; text-shadow: 0 0 20px #ffaa00, 0 0 40px #ff5500; margin-bottom: 10px; letter-spacing: 3px; text-transform: uppercase; }
+        .gta-subtitle { font-size: 1rem; color: #ccc; margin-bottom: 20px; letter-spacing: 1px; }
+        .gta-bar-bg { width: 100%; height: 8px; background-color: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden; margin-bottom: 10px; border: 1px solid rgba(255, 170, 0, 0.5); }
+        .gta-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffaa00, #ff5500); transition: width 0.2s linear; box-shadow: 0 0 10px #ffaa00; }
+        .gta-percent { font-size: 1.2rem; color: #ffaa00; font-weight: bold; }
+        .gta-status { font-size: 0.8rem; color: #aaa; margin-top: 5px; min-height: 20px; }
+
+        /* --- FSOCIETY --- */
+        #screen-fsociety { background: radial-gradient(circle, #2a0a0a 0%, #0a0000 100%); }
+        .fsociety-container { width: 90vw; max-width: 600px; height: auto; filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.3)); }
+        .rotating-text { transform-origin: 50% 50%; animation: spin 30s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- Глаз --- */
+        #screen-eye { background: radial-gradient(circle, #1a0a2e 0%, #05001a 100%); }
+        .eye-container { width: 80vw; max-width: 400px; height: auto; margin-bottom: 20px; filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.6)); }
+        .eye-text { font-size: 2rem; font-weight: 900; letter-spacing: 5px; text-transform: uppercase; color: #fff; margin-top: 10px; font-family: 'Impact', 'Arial Black', sans-serif; transform: scaleY(1.1); }
+
+        /* --- Синий экран --- */
+        #screen-lock { background-color: #0000aa; color: #fff; overflow-y: auto; justify-content: flex-start; padding-top: 20px; }
+        .lock-box { border: 2px solid #fff; padding: 0; background-color: #0000aa; width: 95%; max-width: 600px; text-align: left; box-shadow: 0 0 30px rgba(255, 255, 255, 0.3); margin-bottom: 20px; }
+        .lock-header { background-color: #fff; color: #0000aa; text-align: center; font-weight: bold; padding: 5px; font-size: 1rem; margin-bottom: 10px; }
+        .lock-text { font-size: 0.8rem; line-height: 1.2; padding: 8px 10px; margin: 0; }
+        .lock-telegram { text-align: center; font-weight: bold; font-size: 1rem; margin: 5px 0; color: #fff; }
+        .lock-input-area { border-top: 2px solid #fff; border-bottom: 2px solid #fff; padding: 10px; text-align: center; margin-bottom: 5px; }
+        .lock-input-area p { margin: 0 0 5px 0; font-weight: bold; font-size: 0.9rem; }
+        .lock-input-wrapper { background-color: #fff; padding: 5px; display: flex; justify-content: center; align-items: center; }
+        .lock-input-wrapper input { border: none; background: #fff; color: #000; font-size: 1.2rem; width: 100%; text-align: center; outline: none; font-family: monospace; letter-spacing: 3px; }
+        .lock-footer { display: flex; justify-content: space-between; padding: 0 10px 5px 10px; font-size: 0.7rem; color: #aaa; }
+        .lock-footer span { color: #fff; }
+        .error-msg { color: #ff0000; font-size: 0.9rem; margin-top: 10px; height: 1.2em; font-weight: bold; text-align: center; }
+
+        /* --- ТАЙМЕР --- */
+        .timer-container { text-align: center; margin: 10px 0; padding: 5px; background: rgba(0, 0, 0, 0.3); border: 1px solid #fff; }
+        .timer-label { font-size: 0.7rem; color: #ccc; margin-bottom: 2px; text-transform: uppercase; }
+        .timer-display { font-size: 1.5rem; font-weight: bold; color: #ff4444; font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 10px #ff0000; }
+
+        /* --- Красный экран ошибки --- */
+        #exit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #aa0000; z-index: 9999; justify-content: center; align-items: center; flex-direction: column; color: #fff; padding: 15px; box-sizing: border-box; }
+        .red-lock-box { border: 2px solid #fff; padding: 20px; background-color: #aa0000; max-width: 600px; width: 100%; text-align: left; box-shadow: 0 0 50px rgba(255, 0, 0, 0.5); animation: pulseRedBg 2s infinite alternate; }
+        .red-lock-box h1 { background-color: #fff; color: #aa0000; display: inline-block; padding: 5px 10px; font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; }
+        .red-lock-box p { font-size: 0.9rem; line-height: 1.3; margin-bottom: 10px; }
+        .red-lock-box .highlight { font-weight: bold; color: #ffff00; font-size: 1.1rem; display: block; margin-top: 15px; }
+        @keyframes pulseRedBg { from { background-color: #aa0000; } to { background-color: #880000; } }
+
+        .red-timer { text-align: center; margin: 10px 0; padding: 5px; background: rgba(0, 0, 0, 0.3); border: 1px solid #fff; }
+        .red-timer-label { font-size: 0.7rem; color: #ccc; margin-bottom: 2px; text-transform: uppercase; }
+        .red-timer-display { font-size: 1.5rem; font-weight: bold; color: #ffff00; font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 10px #ffff00; }
+
+        /* --- Кнопка старта (без текста про режим) --- */
+        #start-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+        }
+        #start-overlay.active { display: flex; }
+        .start-btn {
+            background: #ffaa00;
+            color: #000;
+            border: 2px solid #fff;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 30px #ffaa00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: pulseBtn 1.5s infinite alternate;
+        }
+        @keyframes pulseBtn {
+            from { box-shadow: 0 0 20px #ffaa00; }
+            to { box-shadow: 0 0 60px #ff5500; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="start-overlay">
+        <div class="start-btn" id="start-btn">НАЧАТЬ ЗАГРУЗКУ</div>
+    </div>
+
+    <div id="screen-start" class="screen active">
+        <div class="gta-loader">
+            <div class="gta-title">GTA VI</div>
+            <div class="gta-subtitle">Grand Theft Auto VI</div>
+            <div class="gta-bar-bg"><div class="gta-bar-fill" id="gta-bar"></div></div>
+            <div class="gta-percent" id="gta-percent">0%</div>
+            <div class="gta-status" id="gta-status">Loading resources...</div>
+        </div>
+    </div>
+
+    <div id="screen-fsociety" class="screen">
+        <svg class="fsociety-container" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="globeGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0.2"/><stop offset="100%" stop-color="#fff" stop-opacity="0.0"/></radialGradient>
+            </defs>
+            <g class="rotating-text">
+                <path id="circlePath" d="M 100, 100 m -85, 0 a 85,85 0 1,1 170,0 a 85,85 0 1,1 -170,0" fill="none"/>
+                <text font-family="'Courier New', Courier, monospace" font-size="7.5" fill="#ff4444" font-weight="bold" letter-spacing="1.5">
+                    <textPath href="#circlePath" startOffset="0%">WE ARE FSOCIETY • WE ARE FINALLY FREE • WE ARE FINALLY AWAKE • YOU HAVE BEEN OWNED. A WORLD THAT BELONGS TO US AGAIN •</textPath>
+                </text>
+            </g>
+            <circle cx="100" cy="100" r="45" fill="url(#globeGrad)" stroke="#ff4444" stroke-width="1.5" opacity="0.6"/>
+            <path d="M 55 100 Q 100 50 145 100 Q 100 150 55 100 Z" fill="none" stroke="#ff4444" stroke-width="1" opacity="0.5"/>
+            <path d="M 100 55 Q 80 100 100 145 Q 120 100 100 55 Z" fill="none" stroke="#ff4444" stroke-width="1" opacity="0.5"/>
+            <path d="M 70 70 Q 100 80 130 70" fill="none" stroke="#ff4444" stroke-width="1" opacity="0.5"/>
+            <path d="M 70 130 Q 100 120 130 130" fill="none" stroke="#ff4444" stroke-width="1" opacity="0.5"/>
+            <path d="M 45 100 Q 35 70 50 45 Q 60 60 75 75 Q 55 85 45 100" fill="#ff4444" opacity="0.9"/>
+            <path d="M 45 100 Q 35 130 50 155 Q 60 140 75 125 Q 55 115 45 100" fill="#ff4444" opacity="0.9"/>
+            <path d="M 155 100 Q 165 70 150 45 Q 140 60 125 75 Q 145 85 155 100" fill="#ff4444" opacity="0.9"/>
+            <path d="M 155 100 Q 165 130 150 155 Q 140 140 125 125 Q 145 115 155 100" fill="#ff4444" opacity="0.9"/>
+            <path d="M 75 115 L 125 115 L 130 150 L 70 150 Z" fill="#ff4444"/>
+            <path d="M 90 115 L 100 130 L 110 115 Z" fill="#000"/>
+            <path d="M 95 120 L 105 120 L 100 125 Z" fill="#ff4444"/>
+            <circle cx="100" cy="90" r="20" fill="#ff4444"/>
+            <path d="M 82 88 Q 100 105 118 88 Q 100 95 82 88" fill="#000"/>
+            <circle cx="92" cy="85" r="2" fill="#000"/><circle cx="108" cy="85" r="2" fill="#000"/>
+            <path d="M 85 92 Q 100 98 115 92" fill="none" stroke="#000" stroke-width="1"/>
+            <path d="M 90 98 Q 100 102 110 98" fill="none" stroke="#000" stroke-width="1"/>
+            <path d="M 85 75 Q 100 60 115 75" fill="none" stroke="#ff4444" stroke-width="3"/>
+        </svg>
+    </div>
+
+    <div id="screen-eye" class="screen">
+        <svg class="eye-container" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="irisGradient" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#050505" /><stop offset="30%" stop-color="#111" /><stop offset="60%" stop-color="#333" /><stop offset="85%" stop-color="#555" /><stop offset="100%" stop-color="#222" /></radialGradient>
+                <radialGradient id="shadowGradient" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="transparent" /><stop offset="80%" stop-color="rgba(0,0,0,0.5)" /><stop offset="100%" stop-color="#000" /></radialGradient>
+                <filter id="glow"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <pattern id="irisTexture" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#444" opacity="0.3"/></pattern>
+            </defs>
+            <path d="M 5 50 Q 100 -15 195 50 Q 100 115 5 50 Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" filter="url(#glow)"/>
+            <g>
+                <circle cx="100" cy="50" r="40" fill="url(#irisGradient)" stroke="#fff" stroke-width="2"/>
+                <circle cx="100" cy="50" r="40" fill="url(#irisTexture)"/>
+                <path d="M 100 10 Q 115 50 100 90 M 100 10 Q 85 50 100 90" stroke="#222" stroke-width="0.8" opacity="0.6" fill="none"/>
+                <path d="M 60 50 Q 100 35 140 50 M 60 50 Q 100 65 140 50" stroke="#222" stroke-width="0.8" opacity="0.6" fill="none"/>
+                <path d="M 75 25 Q 100 40 125 25 M 75 75 Q 100 60 125 75" stroke="#222" stroke-width="0.8" opacity="0.6" fill="none"/>
+                <circle cx="100" cy="50" r="20" fill="#000"/>
+                <circle cx="80" cy="30" r="10" fill="#fff" opacity="0.95"/>
+                <circle cx="118" cy="65" r="6" fill="#fff" opacity="0.4"/>
+                <circle cx="75" cy="70" r="3" fill="#fff" opacity="0.2"/>
+                <circle cx="125" cy="35" r="4" fill="#fff" opacity="0.3"/>
+                <circle cx="105" cy="25" r="3" fill="#fff" opacity="0.5"/>
+                <ellipse cx="100" cy="50" rx="40" ry="40" fill="url(#shadowGradient)" opacity="0.6"/>
+            </g>
+        </svg>
+        <div class="eye-text">ВАС ЗАМЕТИЛИ</div>
+    </div>
+
+    <div id="screen-lock" class="screen">
+        <div class="lock-box">
+            <div class="lock-header">Ваши файлы зашифрованы!</div>
+            <div class="lock-text">
+                Упс! Вы подверглись масштабной хакерской атаке. Все диски и файлы зашифрованы. Любые действия, связанные с попыткой обмануть систему нанесут непоправимый вред Вашему компьютеру. При попытке снять блокировку главный загрузчик материнки будет снесён и будет подана рекурсивная нагрузка на ваш процессор, что приведёт к его неисправности.
+                <br><br>
+                <b style="color: #ffcc00;">ВНИМАНИЕ: Вы можете попытаться закрыть это окно через Alt+F4 или открыть Диспетчер задач. Однако, если вы сделаете это, система начнёт обратный отсчёт. Ровно через 1 час ваша система полностью отлетит нахуй без возможности восстановления.</b>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label">Осталось времени до уничтожения системы:</div>
+                <div class="timer-display" id="countdown">12:00:00</div>
+            </div>
+
+            <div class="lock-telegram">Что бы получить код, напиши @atteckHero (Telegram)</div>
+            <div class="lock-input-area">
+                <p>Введите код разблокировки:</p>
+                <div class="lock-input-wrapper"><input type="text" id="lock-input" placeholder="( )" maxlength="6"></div>
+            </div>
+            <div class="lock-footer"><div>Current PC: DESKTOP-V6C9IJC</div><div><span>Enter [Ввод]</span></div></div>
+        </div>
+        <div class="error-msg" id="lock-error"></div>
+    </div>
+
+    <div id="screen-off" class="screen">
+        <h1>СИСТЕМА ОТКЛЮЧЕНА</h1>
+    </div>
+
+    <div id="exit-modal">
+        <div class="red-lock-box">
+            <h1>ПОПЫТКА ОБХОДА ЗАБЛОКИРОВАНА</h1>
+            <p>Была замечена попытка несанкционированного выхода из системы.</p>
+            <p>Все действия зафиксированы. Система безопасности активирована.</p>
+            
+            <div class="red-timer">
+                <div class="red-timer-label">Время до уничтожения системы:</div>
+                <div class="red-timer-display" id="red-countdown">12:00:00</div>
+            </div>
+
+            <p class="highlight">ВЫ МОЖЕТЕ ЗАКРЫТЬ ОКНО ALT+F4 ИЛИ ДИСПЕТЧЕРОМ ЗАДАЧ. НО СИСТЕМА СПУСТЯ ЧАС НАХУЙ ОТЛЕТИТ.</p>
+        </div>
+    </div>
+<script>
+    const masterCode = "13322"; 
+    let attempts = 0;
+    let isUnlocked = false; 
+
+    const screenStart = document.getElementById('screen-start');
+    const screenFsociety = document.getElementById('screen-fsociety');
+    const screenEye = document.getElementById('screen-eye');
+    const screenLock = document.getElementById('screen-lock');
+    const screenOff = document.getElementById('screen-off');
+    const startOverlay = document.getElementById('start-overlay');
+    
+    const lockInput = document.getElementById('lock-input');
+    const lockError = document.getElementById('lock-error');
+    const exitModal = document.getElementById('exit-modal');
+    const bgMusic = document.getElementById('bg-music');
+
+    const gtaBar = document.getElementById('gta-bar');
+    const gtaPercent = document.getElementById('gta-percent');
+    const gtaStatus = document.getElementById('gta-status');
+
+    // --- Таймер (12 часов) ---
+    let timeLeft = 12 * 60 * 60; 
+    const timerDisplay = document.getElementById('countdown');
+    const redTimerDisplay = document.getElementById('red-countdown');
+
+    function updateTimer() {
+        if (timeLeft <= 0) {
+            timerDisplay.textContent = "00:00:00";
+            redTimerDisplay.textContent = "00:00:00";
+            return;
+        }
+        timeLeft--;
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        const seconds = timeLeft % 60;
+        const formattedTime = 
+            String(hours).padStart(2, '0') + ':' + 
+            String(minutes).padStart(2, '0') + ':' + 
+            String(seconds).padStart(2, '0');
+        timerDisplay.textContent = formattedTime;
+        redTimerDisplay.textContent = formattedTime;
+    }
+    setInterval(updateTimer, 1000);
+
+    // --- Web Audio API ---
+    let audioCtx;
+    function initAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playLoudError() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+        gain.gain.setValueAtTime(0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.8);
+    }
+
+    // --- Логика GTA VI Загрузки ---
+    let progress = 0;
+    let loadingInterval;
+
+    function startLoading() {
+        if (loadingInterval) clearInterval(loadingInterval);
+        progress = 0;
+        gtaBar.style.width = '0%';
+        gtaPercent.textContent = '0%';
+        gtaStatus.textContent = "Loading resources...";
+        
+        loadingInterval = setInterval(() => {
+            progress += Math.random() * 4;
+            if (progress > 100) progress = 100;
+            gtaBar.style.width = progress + '%';
+            gtaPercent.textContent = Math.floor(progress) + '%';
+            if (progress > 20 && progress < 50) gtaStatus.textContent = "Loading models...";
+            else if (progress > 50 && progress < 80) gtaStatus.textContent = "Initializing game...";
+            else if (progress > 80) gtaStatus.textContent = "Connecting to server...";
+
+            if (progress >= 100) {
+                clearInterval(loadingInterval);
+                setTimeout(() => {
+                    screenStart.classList.remove('active');
+                    screenFsociety.classList.add('active');
+                    startSequence();
+                }, 500);
+            }
+        }, 100);
+    }
+
+    function startSequence() {
+        setTimeout(() => {
+            screenFsociety.classList.remove('active');
+            screenEye.classList.add('active');
+            setTimeout(() => {
+                screenEye.classList.remove('active');
+                screenLock.classList.add('active');
+            }, 1000); 
+        }, 2000); 
+    }
+
+    // --- Ввод кода ---
+    lockInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            if (lockInput.value === masterCode) {
+                isUnlocked = true; 
+                bgMusic.pause();
+                bgMusic.currentTime = 0;
+                exitFullscreen();
+                screenLock.classList.remove('active');
+                screenOff.classList.add('active');
+            } else {
+                attempts++;
+                lockError.textContent = `НЕВЕРНЫЙ КОД. ПОПЫТКА ${attempts}.`;
+                lockInput.value = '';
+                playLoudError();
+                if (attempts >= 5) {
+                    lockInput.disabled = true;
+                    lockError.textContent = "СИСТЕМА ЗАБЛОКИРОВАНА. СБРОС.";
+                    setTimeout(() => { location.reload(); }, 2000);
+                }
+            }
+        }
+    });
+
+    // --- Полноэкранный режим и запуск музыки ---
+    function requestFullscreen() {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            return elem.requestFullscreen().catch(err => { return Promise.reject(err); });
+        } else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); return Promise.resolve(); }
+        else if (elem.msRequestFullscreen) { elem.msRequestFullscreen(); return Promise.resolve(); }
+        return Promise.reject("Fullscreen API not supported");
+    }
+
+    function exitFullscreen() {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+
+    // Попытка автозапуска при загрузке
+    window.addEventListener('load', function() {
+        initAudioCtx();
+        bgMusic.volume = 0.5;
+        
+        const playPromise = bgMusic.play();
+        const fsPromise = requestFullscreen();
+
+        if (playPromise !== undefined) {
+            playPromise.then(() => {
+                fsPromise.catch(() => { startOverlay.classList.add('active'); });
+            }).catch(() => {
+                startOverlay.classList.add('active');
+            });
+        } else {
+            startOverlay.classList.add('active');
+        }
+    });
+
+    // Обработчик кнопки старта
+    document.getElementById('start-btn').addEventListener('click', function() {
+        startOverlay.classList.remove('active');
+        initAudioCtx();
+        bgMusic.volume = 0.5;
+        bgMusic.play().catch(e => console.log("Ошибка музыки:", e));
+        requestFullscreen();
+        startLoading();
+    });
+
+    // Если кнопка не нужна, сразу начинаем загрузку
+    setTimeout(() => {
+        if (!startOverlay.classList.contains('active')) {
+            startLoading();
+        }
+    }, 1000);
+
+    // --- ЖЕСТКАЯ ЗАЩИТА (проверка каждые 100 мс) ---
+    let lastCheck = Date.now();
+    setInterval(() => {
+        if (isUnlocked) return;
+        
+        // Проверка на потерю фокуса
+        if (!document.hasFocus()) {
+            showExitError();
+        }
+        
+        // Проверка на выход из полноэкранного режима
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            showExitError();
+        }
+        
+        // Проверка на скрытую вкладку
+        if (document.hidden) {
+            showExitError();
+        }
+    }, 100);
+
+    // Блокировка контекстного меню
+    document.addEventListener('contextmenu', function(e) {
+        if (!isUnlocked) e.preventDefault();
+    });
+
+    // Блокировка клавиш (F12, Ctrl+Shift+I, Ctrl+U)
+    document.addEventListener('keydown', function(e) {
+        if (isUnlocked) return;
+        if (e.key === 'F12' || 
+            (e.ctrlKey && e.shiftKey && e.key === 'I') || 
+            (e.ctrlKey && e.key === 'u')) {
+            e.preventDefault();
+            showExitError();
+        }
+    });
+
+    // --- Защита от выхода ---
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        if (!isUnlocked) {
+            history.go(1);
+            showExitError();
+        }
+    };
+
+    window.onbeforeunload = function() {
+        if (!isUnlocked) {
+            showExitError();
+            return "Была замечена попытка обхода. Заблокировано.";
+        }
+    };
+
+    document.addEventListener('visibilitychange', function() {
+        if (!isUnlocked && document.hidden) showExitError();
+    });
+
+    window.addEventListener('blur', function() {
+        if (!isUnlocked) showExitError();
+    });
+
+    document.addEventListener('fullscreenchange', function() {
+        if (!isUnlocked && !document.fullscreenElement) {
+            showExitError();
+        }
+    });
+
+    function showExitError() {
+        if (isUnlocked) return; 
+        exitModal.style.display = 'flex';
+        playLoudError();
+        setTimeout(() => {
+            exitModal.style.display = 'none';
+        }, 1000); 
+    }
+</script>
+</body>
+</html>
