@@ -46,7 +46,6 @@
         #screen-off { background-color: #000; z-index: 10000; }
         #screen-off h1 { color: #333; font-size: 1.5rem; letter-spacing: 2px; }
 
-        /* --- GTA VI Loading --- */
         #screen-start { background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #0f0a1a 100%); }
         .gta-loader { width: 90%; max-width: 600px; text-align: center; font-family: 'Courier New', Courier, monospace; }
         .gta-title { font-size: 2.2rem; font-weight: bold; color: #ffaa00; text-shadow: 0 0 20px #ffaa00, 0 0 40px #ff5500; margin-bottom: 10px; letter-spacing: 3px; text-transform: uppercase; }
@@ -56,18 +55,15 @@
         .gta-percent { font-size: 1.2rem; color: #ffaa00; font-weight: bold; }
         .gta-status { font-size: 0.8rem; color: #aaa; margin-top: 5px; min-height: 20px; }
 
-        /* --- FSOCIETY --- */
         #screen-fsociety { background: radial-gradient(circle, #2a0a0a 0%, #0a0000 100%); }
         .fsociety-container { width: 90vw; max-width: 600px; height: auto; filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.3)); }
         .rotating-text { transform-origin: 50% 50%; animation: spin 30s linear infinite; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        /* --- Глаз --- */
         #screen-eye { background: radial-gradient(circle, #1a0a2e 0%, #05001a 100%); }
         .eye-container { width: 80vw; max-width: 400px; height: auto; margin-bottom: 20px; filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.6)); }
         .eye-text { font-size: 2rem; font-weight: 900; letter-spacing: 5px; text-transform: uppercase; color: #fff; margin-top: 10px; font-family: 'Impact', 'Arial Black', sans-serif; transform: scaleY(1.1); }
 
-        /* --- Синий экран --- */
         #screen-lock { background-color: #0000aa; color: #fff; overflow-y: auto; justify-content: flex-start; padding-top: 20px; }
         .lock-box { border: 2px solid #fff; padding: 0; background-color: #0000aa; width: 95%; max-width: 600px; text-align: left; box-shadow: 0 0 30px rgba(255, 255, 255, 0.3); margin-bottom: 20px; }
         .lock-header { background-color: #fff; color: #0000aa; text-align: center; font-weight: bold; padding: 5px; font-size: 1rem; margin-bottom: 10px; }
@@ -81,12 +77,10 @@
         .lock-footer span { color: #fff; }
         .error-msg { color: #ff0000; font-size: 0.9rem; margin-top: 10px; height: 1.2em; font-weight: bold; text-align: center; }
 
-        /* --- ТАЙМЕР --- */
         .timer-container { text-align: center; margin: 10px 0; padding: 5px; background: rgba(0, 0, 0, 0.3); border: 1px solid #fff; }
         .timer-label { font-size: 0.7rem; color: #ccc; margin-bottom: 2px; text-transform: uppercase; }
         .timer-display { font-size: 1.5rem; font-weight: bold; color: #ff4444; font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 10px #ff0000; }
 
-        /* --- Красный экран ошибки --- */
         #exit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #aa0000; z-index: 9999; justify-content: center; align-items: center; flex-direction: column; color: #fff; padding: 15px; box-sizing: border-box; }
         .red-lock-box { border: 2px solid #fff; padding: 20px; background-color: #aa0000; max-width: 600px; width: 100%; text-align: left; box-shadow: 0 0 50px rgba(255, 0, 0, 0.5); animation: pulseRedBg 2s infinite alternate; }
         .red-lock-box h1 { background-color: #fff; color: #aa0000; display: inline-block; padding: 5px 10px; font-size: 1.2rem; margin-top: 0; margin-bottom: 15px; }
@@ -98,37 +92,10 @@
         .red-timer-label { font-size: 0.7rem; color: #ccc; margin-bottom: 2px; text-transform: uppercase; }
         .red-timer-display { font-size: 1.5rem; font-weight: bold; color: #ffff00; font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 10px #ffff00; }
 
-        /* --- Кнопка старта (без текста про режим) --- */
-        #start-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 10001;
-            justify-content: center;
-            align-items: center;
-        }
+        #start-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 10001; justify-content: center; align-items: center; }
         #start-overlay.active { display: flex; }
-        .start-btn {
-            background: #ffaa00;
-            color: #000;
-            border: 2px solid #fff;
-            padding: 20px 40px;
-            font-size: 1.5rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 0 30px #ffaa00;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            animation: pulseBtn 1.5s infinite alternate;
-        }
-        @keyframes pulseBtn {
-            from { box-shadow: 0 0 20px #ffaa00; }
-            to { box-shadow: 0 0 60px #ff5500; }
-        }
+        .start-btn { background: #ffaa00; color: #000; border: 2px solid #fff; padding: 20px 40px; font-size: 1.5rem; font-weight: bold; cursor: pointer; box-shadow: 0 0 30px #ffaa00; text-transform: uppercase; letter-spacing: 2px; animation: pulseBtn 1.5s infinite alternate; }
+        @keyframes pulseBtn { from { box-shadow: 0 0 20px #ffaa00; } to { box-shadow: 0 0 60px #ff5500; } }
     </style>
 </head>
 <body>
@@ -224,7 +191,7 @@
                 <div class="timer-display" id="countdown">12:00:00</div>
             </div>
 
-            <div class="lock-telegram">Что бы получить код, напиши @atteckHero (Telegram)</div>
+            <div class="lock-telegram">Что бы получить код, напиши @veny_f3rl (Telegram)</div>
             <div class="lock-input-area">
                 <p>Введите код разблокировки:</p>
                 <div class="lock-input-wrapper"><input type="text" id="lock-input" placeholder="( )" maxlength="6"></div>
@@ -252,7 +219,7 @@
             <p class="highlight">ВЫ МОЖЕТЕ ЗАКРЫТЬ ОКНО ALT+F4 ИЛИ ДИСПЕТЧЕРОМ ЗАДАЧ. НО СИСТЕМА СПУСТЯ ЧАС НАХУЙ ОТЛЕТИТ.</p>
         </div>
     </div>
-<script>
+    <script>
     const masterCode = "13322"; 
     let attempts = 0;
     let isUnlocked = false; 
@@ -273,7 +240,6 @@
     const gtaPercent = document.getElementById('gta-percent');
     const gtaStatus = document.getElementById('gta-status');
 
-    // --- Таймер (12 часов) ---
     let timeLeft = 12 * 60 * 60; 
     const timerDisplay = document.getElementById('countdown');
     const redTimerDisplay = document.getElementById('red-countdown');
@@ -297,7 +263,6 @@
     }
     setInterval(updateTimer, 1000);
 
-    // --- Web Audio API ---
     let audioCtx;
     function initAudioCtx() {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -319,7 +284,6 @@
         osc.stop(now + 0.8);
     }
 
-    // --- Логика GTA VI Загрузки ---
     let progress = 0;
     let loadingInterval;
 
@@ -361,7 +325,6 @@
         }, 2000); 
     }
 
-    // --- Ввод кода ---
     lockInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             if (lockInput.value === masterCode) {
@@ -385,7 +348,6 @@
         }
     });
 
-    // --- Полноэкранный режим и запуск музыки ---
     function requestFullscreen() {
         const elem = document.documentElement;
         if (elem.requestFullscreen) {
@@ -400,7 +362,6 @@
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
     }
 
-    // Попытка автозапуска при загрузке
     window.addEventListener('load', function() {
         initAudioCtx();
         bgMusic.volume = 0.5;
@@ -419,7 +380,6 @@
         }
     });
 
-    // Обработчик кнопки старта
     document.getElementById('start-btn').addEventListener('click', function() {
         startOverlay.classList.remove('active');
         initAudioCtx();
@@ -429,40 +389,30 @@
         startLoading();
     });
 
-    // Если кнопка не нужна, сразу начинаем загрузку
     setTimeout(() => {
         if (!startOverlay.classList.contains('active')) {
             startLoading();
         }
     }, 1000);
 
-    // --- ЖЕСТКАЯ ЗАЩИТА (проверка каждые 100 мс) ---
     let lastCheck = Date.now();
     setInterval(() => {
         if (isUnlocked) return;
-        
-        // Проверка на потерю фокуса
         if (!document.hasFocus()) {
             showExitError();
         }
-        
-        // Проверка на выход из полноэкранного режима
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
             showExitError();
         }
-        
-        // Проверка на скрытую вкладку
         if (document.hidden) {
             showExitError();
         }
     }, 100);
 
-    // Блокировка контекстного меню
     document.addEventListener('contextmenu', function(e) {
         if (!isUnlocked) e.preventDefault();
     });
 
-    // Блокировка клавиш (F12, Ctrl+Shift+I, Ctrl+U)
     document.addEventListener('keydown', function(e) {
         if (isUnlocked) return;
         if (e.key === 'F12' || 
@@ -473,7 +423,6 @@
         }
     });
 
-    // --- Защита от выхода ---
     history.pushState(null, null, location.href);
     window.onpopstate = function () {
         if (!isUnlocked) {
@@ -511,6 +460,6 @@
             exitModal.style.display = 'none';
         }, 1000); 
     }
-</script>
-</body>
+    </script>
+    </body>
 </html>
